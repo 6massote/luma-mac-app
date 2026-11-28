@@ -1,0 +1,49 @@
+name: Release
+
+# Push a tag like v1.1.0 to publish a GitHub Release with the DMG attached.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build DMG
+        run: |
+          chmod +x build.sh
+          ./build.sh dmg
+          hdiutil verify build/Luma-*.dmg
+
+      - name: Write release notes
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          {
+            awk -v v="$VERSION" '
+              $0 ~ "^## \\[" v "\\]" { found=1; next }
+              found && /^## \[/ { exit }
+              found { print }
+            ' CHANGELOG.md
+            echo
+            echo "## Install"
+            echo
+            echo "1. Download **Luma-$VERSION.dmg** below and open it."
+            echo "2. Drag **Luma** into **Applications**."
+            echo "3. The first time, macOS blocks it because it is not notarized. Open **System Settings > Privacy & Security**, scroll down and click **Open Anyway** next to Luma."
+            echo
+            echo "Requires macOS 13 or later. Hardware brightness for external monitors needs an Apple Silicon Mac."
+          } > notes.md
+          cat notes.md
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" build/Luma-*.dmg \
+            --title "Luma ${GITHUB_REF_NAME#v}" \
+            --notes-file notes.md

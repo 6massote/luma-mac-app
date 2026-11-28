@@ -40,7 +40,17 @@ Intel Macs can run Luma using software dimming.
 
 ## Install
 
-Luma is distributed as source and builds in a few seconds:
+### From a DMG (easiest)
+
+1. Download the latest **Luma-x.y.dmg** from [Releases](https://github.com/6massote/luma-mac-app/releases/latest).
+2. Open it and drag **Luma** into **Applications**.
+3. Open Luma from Applications. The first time, macOS stops it because the app is not notarized by Apple: open **System Settings > Privacy & Security**, scroll down and click **Open Anyway** next to Luma. You only do this once.
+
+Look for the sun icon in the menu bar.
+
+### From source
+
+Builds in a few seconds and skips the security prompt, because the app is built on your own Mac:
 
 ```bash
 git clone https://github.com/6massote/luma-mac-app.git
@@ -48,11 +58,24 @@ cd luma-mac-app
 ./build.sh install
 ```
 
-This compiles a universal binary, signs it locally, copies `Luma.app` to `/Applications` and launches it. Look for the sun icon in the menu bar.
+This compiles a universal binary, signs it locally, copies `Luma.app` to `/Applications` and launches it.
 
-To build without installing, run `./build.sh`. The app is written to `build/Luma.app`.
+| Command | Result |
+|---|---|
+| `./build.sh` | `build/Luma.app` |
+| `./build.sh install` | Builds and installs to `/Applications` |
+| `./build.sh dmg` | `build/Luma-<version>.dmg` with a drag to Applications window |
 
-Every push also builds on GitHub Actions. You can download a ready made `Luma.app` from the latest successful run under the **Actions** tab. Apps downloaded this way are not notarized, so right click the app and choose **Open** the first time.
+### Publishing a release
+
+Bump `CFBundleShortVersionString` in `Info.plist`, add a section to `CHANGELOG.md`, then push a matching tag:
+
+```bash
+git tag v1.1.0
+git push origin v1.1.0
+```
+
+GitHub Actions builds the DMG and publishes a release with it attached, using that version's changelog as the notes. Every push to `main` also uploads a DMG to the run's **Artifacts** under the **Actions** tab.
 
 ## Usage
 

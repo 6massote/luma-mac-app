@@ -1,6 +1,8 @@
 #!/bin/bash
-# Builds Luma.app. Usage: ./build.sh          (build only)
-#                         ./build.sh install  (build and copy to /Applications)
+# Builds Luma.app.
+#   ./build.sh           build only           -> build/Luma.app
+#   ./build.sh install   build and copy to /Applications
+#   ./build.sh dmg       build and package     -> build/Luma-<version>.dmg
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -11,6 +13,8 @@ if ! command -v xcrun >/dev/null 2>&1 || ! xcrun --find swiftc >/dev/null 2>&1; 
 fi
 
 APP=build/Luma.app
+VERSION=$(/usr/libexec/PlistBuddy -c "Print CFBundleShortVersionString" Info.plist)
+
 rm -rf build
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 
@@ -28,12 +32,24 @@ rm build/Luma-arm64 build/Luma-x86_64
 cp Info.plist "$APP/Contents/Info.plist"
 iconutil -c icns Resources/AppIcon.iconset -o "$APP/Contents/Resources/AppIcon.icns"
 codesign --force --sign - "$APP"
-echo "Built $APP"
+echo "Built $APP (version $VERSION)"
 
-if [[ "${1:-}" == "install" ]]; then
-    pkill -x Luma 2>/dev/null || true
-    rm -rf /Applications/Luma.app
-    cp -R "$APP" /Applications/
-    open /Applications/Luma.app
-    echo "Installed to /Applications and launched. Look for the sun icon in the menu bar."
-fi
+case "${1:-}" in
+    install)
+        pkill -x Luma 2>/dev/null || true
+        rm -rf /Applications/Luma.app
+        cp -R "$APP" /Applications/
+        open /Applications/Luma.app
+        echo "Installed to /Applications and launched. Look for the sun icon in the menu bar."
+        ;;
+    dmg)
+        STAGE=build/dmg
+        DMG="build/Luma-$VERSION.dmg"
+        mkdir -p "$STAGE"
+        cp -R "$APP" "$STAGE/"
+        ln -s /Applications "$STAGE/Applications"
+        hdiutil create -volname "Luma $VERSION" -srcfolder "$STAGE" -ov -format UDZO "$DMG" >/dev/null
+        rm -rf "$STAGE"
+        echo "Packaged $DMG"
+        ;;
+esac

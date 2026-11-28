@@ -27,9 +27,15 @@ That's software contrast or brightness at work. Set contrast back to 50 and brig
 
 macOS can replace gamma tables on wake. Luma re-applies them after wake and display changes. If you notice a glitch, click Refresh.
 
-## "Luma can't be opened because Apple cannot check it"
+## "Luma can't be opened" or "Apple could not verify Luma"
 
-This only happens with a copy downloaded from GitHub Actions, which is not notarized. Right click `Luma.app` and choose **Open**, or build it yourself with `./build.sh install`.
+Copies downloaded from Releases or Actions are signed locally but not notarized by Apple, so Gatekeeper stops them the first time.
+
+1. Try to open Luma once and close the warning.
+2. Open **System Settings > Privacy & Security**.
+3. Scroll down to the message about Luma and click **Open Anyway**, then confirm.
+
+On macOS 14 and earlier you can also right click `Luma.app` and choose **Open**. Building it yourself with `./build.sh install` avoids the prompt entirely.
 
 ## Open at login doesn't stick
 

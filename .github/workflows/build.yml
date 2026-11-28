@@ -17,21 +17,19 @@ jobs:
           sw_vers
           xcrun swiftc --version
 
-      - name: Build Luma.app
+      - name: Build Luma.app and DMG
         run: |
           chmod +x build.sh
-          ./build.sh
+          ./build.sh dmg
 
-      - name: Check binary
+      - name: Check build
         run: |
           lipo -info build/Luma.app/Contents/MacOS/Luma
           ls -l build/Luma.app/Contents/Resources/AppIcon.icns
           codesign --verify --verbose build/Luma.app
-
-      - name: Zip app
-        run: ditto -c -k --keepParent build/Luma.app Luma.zip
+          hdiutil verify build/Luma-*.dmg
 
       - uses: actions/upload-artifact@v4
         with:
-          name: Luma
-          path: Luma.zip
+          name: Luma-dmg
+          path: build/Luma-*.dmg
