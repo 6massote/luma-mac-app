@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <title>Luma app icon</title>
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="#14161F"/>
+  <g transform="translate(100 100) scale(8.24)">
+    <g stroke="#F5B23C" stroke-width="4" stroke-linecap="round" fill="none">
+      <line x1="76" y1="50" x2="84" y2="50"/>
+      <line x1="68.4" y1="68.4" x2="74" y2="74"/>
+      <line x1="50" y1="76" x2="50" y2="84"/>
+      <line x1="31.6" y1="68.4" x2="26" y2="74"/>
+      <line x1="24" y1="50" x2="16" y2="50"/>
+      <line x1="31.6" y1="31.6" x2="26" y2="26"/>
+      <line x1="50" y1="24" x2="50" y2="16"/>
+      <line x1="68.4" y1="31.6" x2="74" y2="26"/>
+      <circle cx="50" cy="50" r="17"/>
+    </g>
+    <path d="M50 33 A17 17 0 0 0 50 67 Z" fill="#F5B23C"/>
+  </g>
+</svg>

@@ -10,7 +10,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         if let button = statusItem.button {
-            button.image = NSImage(systemSymbolName: "sun.max", accessibilityDescription: "Luma")
+            button.image = MenuBarIcon.make()
             button.action = #selector(togglePopover(_:))
             button.target = self
         }

@@ -28,6 +28,7 @@ The project is plain Swift files compiled with `swiftc`, no Xcode project needed
 | `Sources/ContentView.swift` | SwiftUI views: display cards, sliders, mode badge |
 | `Sources/DisplayManager.swift` | Display discovery, DDC matching, control modes, live sync, gamma, persistence |
 | `Sources/DDC.swift` | DDC/CI packets over IOAVService, DisplayServices brightness, `Throttle` |
+| `Sources/MenuBarIcon.swift` | The menu bar icon, drawn as a template image |
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the full picture.
 

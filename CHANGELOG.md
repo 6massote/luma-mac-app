@@ -2,6 +2,12 @@
 
 All notable changes to this project are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.1.0] - 2026-11-27
+
+### Added
+- Half sun logo: app icon (`Resources/AppIcon.iconset`, built into `AppIcon.icns`) and logo source files in `assets/`.
+- Custom menu bar icon drawn as a template image, replacing the generic sun symbol.
+
 ## [1.0.0] - 2026-11-27
 
 ### Added

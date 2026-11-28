@@ -26,6 +26,7 @@ done
 lipo -create build/Luma-arm64 build/Luma-x86_64 -output "$APP/Contents/MacOS/Luma"
 rm build/Luma-arm64 build/Luma-x86_64
 cp Info.plist "$APP/Contents/Info.plist"
+iconutil -c icns Resources/AppIcon.iconset -o "$APP/Contents/Resources/AppIcon.icns"
 codesign --force --sign - "$APP"
 echo "Built $APP"
 

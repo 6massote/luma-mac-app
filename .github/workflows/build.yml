@@ -25,6 +25,7 @@ jobs:
       - name: Check binary
         run: |
           lipo -info build/Luma.app/Contents/MacOS/Luma
+          ls -l build/Luma.app/Contents/Resources/AppIcon.icns
           codesign --verify --verbose build/Luma.app
 
       - name: Zip app

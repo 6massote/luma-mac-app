@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="assets/icon-512.png" width="128" height="128" alt="Luma app icon: a half filled amber sun on a dark tile">
+
 # Luma
 
 **Brightness and contrast for every display, from your menu bar.**
@@ -88,10 +90,32 @@ luma-mac-app/
 │   ├── main.swift            App entry point, menu bar item, popover
 │   ├── ContentView.swift     SwiftUI interface
 │   ├── DisplayManager.swift  Display discovery, modes, live sync, persistence
-│   └── DDC.swift             DDC/CI over I2C, built-in brightness, write throttling
+│   ├── DDC.swift             DDC/CI over I2C, built-in brightness, write throttling
+│   └── MenuBarIcon.swift     Menu bar icon, drawn in code as a template image
+├── Resources/AppIcon.iconset App icon at every size macOS needs
+├── assets/                   Logo source files (SVG) and README image
 ├── docs/                     Extra documentation
 ├── Info.plist                App bundle metadata
 └── build.sh                  Build and install script
+```
+
+## Logo
+
+The mark is a **half sun**: the rays stand for brightness, and the circle split into a light and a dark half stands for contrast. Amber `#F5B23C` on ink `#14161F`.
+
+| File | Use |
+|---|---|
+| `assets/icon.svg` | App icon source (1024 × 1024, macOS grid) |
+| `assets/mark.svg` | The mark alone, for docs and social images |
+| `assets/menubar.svg` | Simplified 4 ray version used in the menu bar |
+
+The menu bar icon is drawn in `MenuBarIcon.swift` as a template image, so macOS colors it for light and dark menu bars. To regenerate the app icon PNGs after editing `assets/icon.svg`:
+
+```bash
+for s in 16 32 128 256 512; do
+  rsvg-convert -w $s -h $s assets/icon.svg -o Resources/AppIcon.iconset/icon_${s}x${s}.png
+  rsvg-convert -w $((s*2)) -h $((s*2)) assets/icon.svg -o Resources/AppIcon.iconset/icon_${s}x${s}@2x.png
+done
 ```
 
 ## Privacy
