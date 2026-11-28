@@ -1,0 +1,36 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Show toolchain
+        run: |
+          sw_vers
+          xcrun swiftc --version
+
+      - name: Build Luma.app
+        run: |
+          chmod +x build.sh
+          ./build.sh
+
+      - name: Check binary
+        run: |
+          lipo -info build/Luma.app/Contents/MacOS/Luma
+          codesign --verify --verbose build/Luma.app
+
+      - name: Zip app
+        run: ditto -c -k --keepParent build/Luma.app Luma.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Luma
+          path: Luma.zip

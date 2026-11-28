@@ -1,0 +1,107 @@
+<div align="center">
+
+# Luma
+
+**Brightness and contrast for every display, from your menu bar.**
+
+A small, native macOS app that controls the real hardware brightness and contrast of external monitors over DDC/CI, the built-in MacBook screen, and anything else through software dimming.
+
+[![Build](https://github.com/6massote/luma-mac-app/actions/workflows/build.yml/badge.svg)](https://github.com/6massote/luma-mac-app/actions/workflows/build.yml)
+![macOS 13+](https://img.shields.io/badge/macOS-13%2B-blue)
+![Swift 5](https://img.shields.io/badge/Swift-5-orange)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+
+</div>
+
+---
+
+## Features
+
+- **One card per display** with a brightness slider and a contrast slider.
+- **Hardware control for external monitors.** Luma talks to the monitor over DDC/CI, exactly like the buttons on the monitor itself. No washed-out overlays.
+- **Built-in display support.** The MacBook screen uses the system brightness. Contrast is applied in software.
+- **Live sync.** While the menu is open, the sliders follow changes made with the monitor's own buttons or the Mac's brightness keys.
+- **Software dimming fallback** for monitors that ignore DDC, TVs, DisplayLink docks, AirPlay and Intel Macs. Switch it on per display.
+- **Remembers your settings** per monitor (by vendor, model and serial number).
+- **Hot plug aware.** Rescans automatically when you connect a monitor or wake the Mac.
+- **Open at login**, no Dock icon, no background CPU use while the menu is closed.
+
+## Requirements
+
+| | |
+|---|---|
+| macOS | 13 Ventura or later |
+| Hardware DDC | Apple Silicon Mac (M1 or later) |
+| Build tools | Apple command line tools (`xcode-select --install`) |
+
+Intel Macs can run Luma using software dimming.
+
+## Install
+
+Luma is distributed as source and builds in a few seconds:
+
+```bash
+git clone https://github.com/6massote/luma-mac-app.git
+cd luma-mac-app
+./build.sh install
+```
+
+This compiles a universal binary, signs it locally, copies `Luma.app` to `/Applications` and launches it. Look for the sun icon in the menu bar.
+
+To build without installing, run `./build.sh`. The app is written to `build/Luma.app`.
+
+Every push also builds on GitHub Actions. You can download a ready made `Luma.app` from the latest successful run under the **Actions** tab. Apps downloaded this way are not notarized, so right click the app and choose **Open** the first time.
+
+## Usage
+
+Click the sun icon in the menu bar.
+
+| Control | What it does |
+|---|---|
+| Sun slider | Brightness, 0 to 100 |
+| Half circle slider | Contrast, 0 to 100. In software mode 50 is neutral |
+| Badge (top right of each card) | Shows the control mode. Click it to switch to software dimming or reset values |
+| Refresh button | Rescans displays and reads their current values |
+| Open at login | Starts Luma when you sign in |
+
+### Control modes
+
+| Badge | Meaning |
+|---|---|
+| `DDC` | Hardware control over DDC/CI, and the monitor answers reads |
+| `DDC ?` | DDC is available but the monitor did not answer a read. Writes often still work |
+| `Built-in` | The Mac's own display, using system brightness |
+| `Software` | Color table (gamma) dimming. Works on any display |
+
+## Documentation
+
+- [How it works](docs/ARCHITECTURE.md): DDC/CI, the IORegistry matching, software dimming and live sync.
+- [Troubleshooting](docs/TROUBLESHOOTING.md): what to try when a monitor does not respond.
+- [Contributing](CONTRIBUTING.md): project layout, building and pull requests.
+- [Changelog](CHANGELOG.md)
+
+## Project layout
+
+```
+luma-mac-app/
+├── Sources/
+│   ├── main.swift            App entry point, menu bar item, popover
+│   ├── ContentView.swift     SwiftUI interface
+│   ├── DisplayManager.swift  Display discovery, modes, live sync, persistence
+│   └── DDC.swift             DDC/CI over I2C, built-in brightness, write throttling
+├── docs/                     Extra documentation
+├── Info.plist                App bundle metadata
+└── build.sh                  Build and install script
+```
+
+## Privacy
+
+Luma has no network code, collects nothing and only stores slider values in its own preferences (`~/Library/Preferences/local.luma.Luma.plist`).
+
+## Acknowledgements
+
+The DDC/CI approach on Apple Silicon follows the work of the open source community, in particular [MonitorControl](https://github.com/MonitorControl/MonitorControl) and [m1ddc](https://github.com/waydabber/m1ddc).
+
+## License
+
+[MIT](LICENSE)
