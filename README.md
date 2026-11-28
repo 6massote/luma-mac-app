@@ -68,14 +68,10 @@ This compiles a universal binary, signs it locally, copies `Luma.app` to `/Appli
 
 ### Publishing a release
 
-Bump `CFBundleShortVersionString` in `Info.plist`, add a section to `CHANGELOG.md`, then push a matching tag:
+1. Bump `CFBundleShortVersionString` in `Info.plist` and add a matching section to `CHANGELOG.md`.
+2. On GitHub, open **Actions > Release > Run workflow** and run it on `main`.
 
-```bash
-git tag v1.1.0
-git push origin v1.1.0
-```
-
-GitHub Actions builds the DMG and publishes a release with it attached, using that version's changelog as the notes. Every push to `main` also uploads a DMG to the run's **Artifacts** under the **Actions** tab.
+GitHub Actions builds the DMG, creates the tag (for example `v1.1.0`) and publishes a release with the DMG attached, using that version's changelog as the notes. Pushing a `v*` tag yourself does the same. Every push to `main` also uploads a DMG to the run's **Artifacts**.
 
 ## Usage
 

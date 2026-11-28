@@ -1,7 +1,10 @@
 name: Release
 
-# Push a tag like v1.1.0 to publish a GitHub Release with the DMG attached.
+# Two ways to publish a GitHub Release with the DMG attached:
+#   1. Actions tab > Release > Run workflow (uses the version in Info.plist)
+#   2. Push a tag like v1.1.0
 on:
+  workflow_dispatch:
   push:
     tags: ["v*"]
 
@@ -14,6 +17,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Work out the version
+        run: |
+          if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then
+            TAG="$GITHUB_REF_NAME"
+          else
+            TAG="v$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' Info.plist)"
+          fi
+          echo "TAG=$TAG" >> "$GITHUB_ENV"
+          echo "VERSION=${TAG#v}" >> "$GITHUB_ENV"
+          echo "Releasing $TAG"
+
       - name: Build DMG
         run: |
           chmod +x build.sh
@@ -22,7 +36,6 @@ jobs:
 
       - name: Write release notes
         run: |
-          VERSION="${GITHUB_REF_NAME#v}"
           {
             awk -v v="$VERSION" '
               $0 ~ "^## \\[" v "\\]" { found=1; next }
@@ -44,6 +57,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" build/Luma-*.dmg \
-            --title "Luma ${GITHUB_REF_NAME#v}" \
-            --notes-file notes.md
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG exists, replacing the DMG"
+            gh release upload "$TAG" build/Luma-*.dmg --clobber
+          else
+            gh release create "$TAG" build/Luma-*.dmg \
+              --target "$GITHUB_SHA" \
+              --title "Luma $VERSION" \
+              --notes-file notes.md
+          fi
